@@ -1,14 +1,14 @@
 class HashSetChecker {
-  constructor(n, p) {
-    this.set = new Set();
+  constructor() {
+    this.items = new Set();
   }
 
   add(name) {
-    this.set.add(name);
+    this.items.add(name);
   }
 
   mightContain(name) {
-    return this.set.has(name);
+    return this.items.has(name);
   }
 }
 
