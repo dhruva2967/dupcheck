@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-11T16:58:11.378Z",
+  "nodeVersion": "v22.15.0",
+  "configuration": {
+    "entries": 10000,
+    "absentLookups": 1000,
+    "timedLookups": 100000,
+    "targetFalsePositiveRate": 0.01
+  },
+  "bloomFilter": {
+    "bits": 95851,
+    "hashFunctions": 7,
+    "bitArrayBytes": 11982,
+    "heapBytes": 50568,
+    "falsePositives": 13,
+    "falsePositiveRate": 0.013,
+    "lookup": {
+      "lookups": 100000,
+      "averageNanoseconds": 4463.643,
+      "absentNameHits": 1300
+    }
+  },
+  "hashSet": {
+    "heapBytes": 334792,
+    "falsePositives": 0,
+    "falsePositiveRate": 0,
+    "lookup": {
+      "lookups": 100000,
+      "averageNanoseconds": 71.92,
+      "absentNameHits": 0
+    }
+  }
+}
