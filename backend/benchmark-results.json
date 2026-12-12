@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11T16:58:11.378Z",
-  "nodeVersion": "v22.15.0",
+  "generatedAt": "2026-12-12T12:45:25.952Z",
+  "nodeVersion": "v26.15.0",
   "configuration": {
     "entries": 10000,
     "absentLookups": 1000,
@@ -11,23 +11,33 @@
     "bits": 95851,
     "hashFunctions": 7,
     "bitArrayBytes": 11982,
-    "heapBytes": 50568,
+    "heapBytes": 76976,
+    "externalBytes": 34610,
+    "arrayBufferBytes": 11982,
+    "totalTrackedBytes": 111586,
     "falsePositives": 13,
     "falsePositiveRate": 0.013,
     "lookup": {
       "lookups": 100000,
-      "averageNanoseconds": 4463.643,
+      "averageNanoseconds": 5271.936,
       "absentNameHits": 1300
     }
   },
   "hashSet": {
-    "heapBytes": 334792,
+    "heapBytes": 335008,
+    "externalBytes": 0,
+    "arrayBufferBytes": 0,
+    "totalTrackedBytes": 335008,
     "falsePositives": 0,
     "falsePositiveRate": 0,
     "lookup": {
       "lookups": 100000,
-      "averageNanoseconds": 71.92,
+      "averageNanoseconds": 45.475,
       "absentNameHits": 0
     }
+  },
+  "comparison": {
+    "memorySavedBytes": 223422,
+    "memorySavedPercentage": 66.6915416945267
   }
 }
