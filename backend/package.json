@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
+    "start:local": "node src/localServer.js",
     "test": "node --test",
     "benchmark": "node --expose-gc src/benchmark.js"
   },
