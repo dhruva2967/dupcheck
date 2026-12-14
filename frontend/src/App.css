@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 * {
@@ -34,7 +35,7 @@ body {
 
 .dashboard {
   width: 100%;
-  max-width: 1050px;
+  max-width: 1400px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -94,7 +95,7 @@ body {
 .checker,
 .comparison {
   width: 100%;
-  max-width: 850px;
+  max-width: 1200px;
   padding: 32px;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
@@ -104,7 +105,7 @@ body {
 }
 
 .checker {
-  max-width: 480px;
+  max-width: 650px;
 }
 
 .user-icon {
@@ -396,4 +397,21 @@ body {
   .algorithm-grid {
     grid-template-columns: 1fr;
   }
+}
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+#root {
+  max-width: none;
+  padding: 0;
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
 }
