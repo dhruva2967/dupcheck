@@ -77,7 +77,7 @@ function countFalsePositives(checker) {
 }
 
 function measureLookupTime(checker) {
-  // Warm up V8 before timing.
+
   let warmupHits = 0;
   for (let i = 0; i < WARMUP_LOOKUPS; i++) {
     if (checker.mightContain(absentNames[i % ABSENT_LOOKUPS])) {

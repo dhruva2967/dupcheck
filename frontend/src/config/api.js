@@ -6,9 +6,6 @@ const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 
 export const API_BASE_URL = (configuredApiUrl || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
 
-/**
- * Fetch JSON from the backend API, handling unavailable servers and non-JSON responses.
- */
 export async function fetchApiJson(path, options = {}) {
   let response;
 

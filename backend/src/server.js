@@ -12,9 +12,6 @@ const DEFAULT_BENCHMARK_PATH = path.join(__dirname, '..', 'benchmark-results.jso
 const DEFAULT_BLOOM_CAPACITY = 20_000;
 const DEFAULT_FALSE_POSITIVE_RATE = 0.01;
 
-/**
- * Load all persisted usernames from MongoDB into BloomFilter and HashSetChecker.
- */
 async function initCheckers(users) {
   const existingCount =
     typeof users.estimatedDocumentCount === 'function'
@@ -36,9 +33,6 @@ async function initCheckers(users) {
   return { bloom, hashset };
 }
 
-/**
- * Parse comma-separated allowed CORS origins from FRONTEND_URL.
- */
 function parseAllowedOrigins(frontendUrl = process.env.FRONTEND_URL) {
   if (typeof frontendUrl !== 'string') {
     return [];
@@ -54,9 +48,6 @@ function isLocalhostOrigin(origin) {
   return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
 }
 
-/**
- * Create an Express app wired to the MongoDB users collection and in-memory checkers.
- */
 function createApp({
   users,
   bloom,
@@ -127,7 +118,7 @@ function createApp({
     const totalStart = performance.now();
 
     try {
-      // 1. Validate username
+
       const raw = req.body && req.body.username;
       const algorithm = req.body && req.body.algorithm;
 
@@ -145,14 +136,12 @@ function createApp({
         });
       }
 
-      // 2. Validate selected algorithm
       if (!['bloom', 'hashset'].includes(algorithm)) {
         return res.status(400).json({
           error: 'Select a valid algorithm: bloom or hashset'
         });
       }
 
-      // 3. Check availability using ONLY the selected algorithm
       const lookupStart = performance.now();
 
       let available = false;
@@ -160,8 +149,7 @@ function createApp({
       let bloomResult = null;
 
       if (algorithm === 'bloom') {
-        // Bloom Filter: false means definitely absent.
-        // True means possibly present, so verify using MongoDB.
+
         bloomResult = bloom.mightContain(username);
 
         if (bloomResult) {
@@ -175,13 +163,12 @@ function createApp({
           available = true;
         }
       } else {
-        // Hash Set: exact in-memory membership check.
+
         available = !hashset.mightContain(username);
       }
 
       const lookupTimeMs = performance.now() - lookupStart;
 
-      // 4. Register if available
       let registrationTimeMs = 0;
 
       if (available) {
@@ -193,7 +180,7 @@ function createApp({
           hashset.add(username);
           registrationTimeMs = performance.now() - registrationStart;
         } catch (err) {
-          // MongoDB unique index protects against concurrent duplicates.
+
           if (err && err.code === 11000) {
             available = false;
             bloom.add(username);
@@ -204,10 +191,8 @@ function createApp({
         }
       }
 
-      // 5. Calculate total request processing time
       const totalTimeMs = performance.now() - totalStart;
 
-      // 6. Print live metrics in the backend terminal
       if (logMetrics) {
         console.log('\n========== DUPCHECK LIVE METRICS ==========');
         console.log(`Username                 : ${username}`);

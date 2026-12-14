@@ -1,7 +1,15 @@
-
 import { useState, useEffect } from "react";
 import { fetchApiJson } from "./config/api";
 import "./App.css";
+
+function Metric({ label, value }) {
+  return (
+    <div className="metric">
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  );
+}
 
 function App() {
   const [activeSection, setActiveSection] = useState("checker");
@@ -39,7 +47,6 @@ function App() {
     loadBenchmark();
   }, [activeSection]);
 
-  // Check username availability
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -70,21 +77,6 @@ function App() {
     }
   }
 
-  function Metric({ label, value }) {
-    const benchmarkScales = benchmark?.scales || [];
-  const activeScale =
-    benchmarkScales.find((scale) => scale.entries === selectedScaleEntries) ||
-    benchmarkScales[benchmarkScales.length - 1] ||
-    null;
-
-  return (
-      <div className="metric">
-        <span>{label}</span>
-        <strong>{value}</strong>
-      </div>
-    );
-  }
-
   function formatBytes(bytes) {
     if (bytes >= 1024 * 1024) {
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
@@ -106,7 +98,6 @@ function App() {
     <div className="app">
       <main className="dashboard">
 
-        {/* HEADER */}
         <header className="app-header">
           <h1>DupCheck</h1>
           <p>Username Availability & Algorithm Analysis</p>
@@ -131,7 +122,6 @@ function App() {
           </button>
         </nav>
 
-        {/* USERNAME CHECKER SECTION */}
         {activeSection === "checker" && (
           <section className="checker">
             <div className="user-icon" aria-hidden="true">
@@ -180,7 +170,7 @@ function App() {
               </div>
 
               <button type="submit" disabled={loading}>
-                {loading ? "Checking..." : "Check Availability"}
+                {loading ? "Checking..." : "Check & Register"}
               </button>
             </form>
 
@@ -242,7 +232,6 @@ function App() {
           </section>
         )}
 
-        {/* ALGORITHM BENCHMARK SECTION */}
         {activeSection === "benchmark" && (
           <section className="comparison">
             <h2>Algorithm Comparison</h2>

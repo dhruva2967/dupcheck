@@ -1,4 +1,3 @@
-
 const express = require('express');
 const cors = require('cors');
 const fs = require('node:fs');
@@ -13,14 +12,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Temporary storage for local testing
 const users = new Set();
 
-// Initialize both algorithms
 const bloom = new BloomFilter(20000, 0.01);
 const hashset = new HashSetChecker();
 
-// Insert 10,000 existing usernames
 for (let i = 1; i <= 10000; i++) {
   const username = `user${i}`;
 
@@ -29,7 +25,6 @@ for (let i = 1; i <= 10000; i++) {
   hashset.add(username);
 }
 
-// Username availability API
 app.post('/submit', (req, res) => {
   const totalStart = performance.now();
 
@@ -131,7 +126,6 @@ app.post('/submit', (req, res) => {
   }
 });
 
-// Benchmark comparison API
 app.get('/benchmark', (req, res) => {
   try {
     const benchmarkPath = path.join(
@@ -146,7 +140,6 @@ app.get('/benchmark', (req, res) => {
       });
     }
 
-    // Read the latest benchmark results on every request
     const benchmarkData = JSON.parse(
       fs.readFileSync(benchmarkPath, 'utf8')
     );

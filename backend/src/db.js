@@ -1,15 +1,23 @@
+const crypto = require('node:crypto');
 const dns = require('node:dns');
 const { MongoClient } = require('mongodb');
 
 const DEFAULT_URI = 'mongodb://127.0.0.1:27017/dupcheck';
 const DEFAULT_DB_NAME = 'dupcheck';
 const DEFAULT_SEED_COUNT = 10_000;
+const USERNAME_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
 let client = null;
 
-/**
- * Resolve and validate the MongoDB connection string.
- */
+function generateRandomUsername() {
+  const length = 6 + crypto.randomInt(7);
+  let username = '';
+  for (let i = 0; i < length; i++) {
+    username += USERNAME_CHARS[crypto.randomInt(USERNAME_CHARS.length)];
+  }
+  return username;
+}
+
 function resolveMongoUri(uri) {
   const candidate = uri === undefined ? (process.env.MONGODB_URI ?? DEFAULT_URI) : uri;
   if (typeof candidate !== 'string') {
@@ -30,9 +38,6 @@ function resolveMongoUri(uri) {
   return resolved;
 }
 
-/**
- * Seed initial usernames (user1..userN) when the users collection is empty.
- */
 async function seedUsersIfEmpty(users, seedCount = DEFAULT_SEED_COUNT) {
   if (seedCount <= 0) {
     return 0;
@@ -43,23 +48,26 @@ async function seedUsersIfEmpty(users, seedCount = DEFAULT_SEED_COUNT) {
     return 0;
   }
 
-  const docs = Array.from({ length: seedCount }, (_, index) => ({
-    username: `user${index + 1}`
-  }));
+  const uniqueUsernames = new Set();
+  while (uniqueUsernames.size < seedCount) {
+    uniqueUsernames.add(generateRandomUsername());
+  }
+
+  const docs = Array.from(uniqueUsernames, (username) => ({ username }));
 
   await users.insertMany(docs, { ordered: false });
+
+  const sample = docs.slice(0, 5).map((doc) => doc.username);
+  console.log(`Seeded ${docs.length} usernames. Sample: ${sample.join(', ')}`);
+
   return docs.length;
 }
 
-/**
- * Connect to MongoDB, ensure the unique username index, and seed if empty.
- */
 async function connect(options = {}) {
   const uri = resolveMongoUri(options.uri);
   const dbName = options.dbName ?? process.env.MONGODB_DB_NAME ?? DEFAULT_DB_NAME;
   const seedCount = options.seedCount ?? DEFAULT_SEED_COUNT;
 
-  // SRV lookups on some networks require public DNS resolvers for Atlas URIs.
   if (uri.startsWith('mongodb+srv://')) {
     dns.setServers(['8.8.8.8', '1.1.1.1']);
   }
@@ -83,9 +91,6 @@ function getClient() {
   return client;
 }
 
-/**
- * Close the active MongoDB client connection if open.
- */
 async function close() {
   if (client) {
     const activeClient = client;

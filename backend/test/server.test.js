@@ -13,9 +13,6 @@ const { createApp, initCheckers } = require('../src/server');
 const BloomFilter = require('../src/bloomFilter');
 const HashSetChecker = require('../src/hashSetChecker');
 
-/**
- * In-memory fake MongoDB users collection supporting unique username constraints.
- */
 function createFakeUsersCollection(initialUsernames = []) {
   const store = new Set(initialUsernames);
   let findOneCalls = 0;
@@ -26,6 +23,9 @@ function createFakeUsersCollection(initialUsernames = []) {
     },
     has(username) {
       return store.has(username);
+    },
+    values() {
+      return Array.from(store);
     },
     async estimatedDocumentCount() {
       return store.size;
@@ -103,13 +103,17 @@ test('resolveMongoUri defaults to local MongoDB and validates schemes', () => {
   }
 });
 
-test('seedUsersIfEmpty seeds empty collection and skips populated collection', async () => {
+test('seedUsersIfEmpty seeds unique random usernames when empty and skips populated collection', async () => {
   const emptyCollection = createFakeUsersCollection();
   const inserted = await seedUsersIfEmpty(emptyCollection, 5);
   assert.equal(inserted, 5);
   assert.equal(await emptyCollection.estimatedDocumentCount(), 5);
-  assert.equal(emptyCollection.has('user1'), true);
-  assert.equal(emptyCollection.has('user5'), true);
+
+  const seeded = emptyCollection.values();
+  assert.equal(new Set(seeded).size, 5);
+  for (const name of seeded) {
+    assert.match(name, /^[a-z0-9]{6,12}$/);
+  }
 
   const skipped = await seedUsersIfEmpty(emptyCollection, 5);
   assert.equal(skipped, 0);
@@ -171,7 +175,7 @@ test('POST /submit verifies Bloom false positives against MongoDB before rejecti
   const users = createFakeUsersCollection();
   const bloom = new BloomFilter(100, 0.01);
   const hashset = new HashSetChecker();
-  // Seed bloom filter without inserting into MongoDB to simulate a false positive.
+
   bloom.add('ghost_user');
 
   const app = createApp({ users, bloom, hashset, logMetrics: false });
@@ -212,7 +216,6 @@ test('POST /submit with HashSet handles availability and MongoDB duplicate-key r
     assert.equal(okBody.storageLookupPerformed, false);
     assert.equal(users.has('fresh_user'), true);
 
-    // Concurrent insert already exists in MongoDB even though hashset did not have it yet.
     const raceRes = await fetch(`${baseUrl}/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
