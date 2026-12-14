@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { fetchApiJson } from "./config/api";
 import "./App.css";
 
 function App() {
@@ -13,6 +14,7 @@ function App() {
   const [loading, setLoading] = useState(false);
 
   const [benchmark, setBenchmark] = useState(null);
+  const [selectedScaleEntries, setSelectedScaleEntries] = useState(1_000_000);
   const [benchmarkError, setBenchmarkError] = useState("");
   const [benchmarkLoading, setBenchmarkLoading] = useState(false);
 
@@ -25,13 +27,7 @@ function App() {
       setBenchmarkError("");
 
       try {
-        const response = await fetch("http://localhost:3000/benchmark");
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "Could not load benchmark");
-        }
-
+        const data = await fetchApiJson("/benchmark");
         setBenchmark(data);
       } catch (err) {
         setBenchmarkError(err.message);
@@ -60,28 +56,28 @@ function App() {
     setResult(null);
 
     try {
-      const response = await fetch("http://localhost:3000/submit", {
+      const data = await fetchApiJson("/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: trimmed, algorithm })
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.error || "Something went wrong");
-      } else {
-        setResult(data);
-      }
-    } catch {
-      setError("Server connection error. Check whether the backend is running.");
+      setResult(data);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   }
 
   function Metric({ label, value }) {
-    return (
+    const benchmarkScales = benchmark?.scales || [];
+  const activeScale =
+    benchmarkScales.find((scale) => scale.entries === selectedScaleEntries) ||
+    benchmarkScales[benchmarkScales.length - 1] ||
+    null;
+
+  return (
       <div className="metric">
         <span>{label}</span>
         <strong>{value}</strong>
@@ -90,12 +86,21 @@ function App() {
   }
 
   function formatBytes(bytes) {
+    if (bytes >= 1024 * 1024) {
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
     return `${(bytes / 1024).toFixed(2)} KB`;
   }
 
   function formatMicroseconds(nanoseconds) {
     return `${(nanoseconds / 1000).toFixed(3)} μs`;
   }
+
+  const benchmarkScales = benchmark?.scales || [];
+  const activeScale =
+    benchmarkScales.find((scale) => scale.entries === selectedScaleEntries) ||
+    benchmarkScales[benchmarkScales.length - 1] ||
+    null;
 
   return (
     <div className="app">
@@ -253,19 +258,39 @@ function App() {
               <div className="output taken">{benchmarkError}</div>
             )}
 
-            {benchmark && !benchmarkLoading && (
+            {activeScale && !benchmarkLoading && (
               <>
+                <div className="section-navigation" aria-label="Benchmark scale">
+                  {benchmarkScales.map((scale) => (
+                    <button
+                      key={scale.entries}
+                      type="button"
+                      className={
+                        activeScale.entries === scale.entries
+                          ? "nav-button active"
+                          : "nav-button"
+                      }
+                      onClick={() => setSelectedScaleEntries(scale.entries)}
+                    >
+                      {scale.entries.toLocaleString()} entries
+                    </button>
+                  ))}
+                </div>
+
                 <div className="highlight-card">
                   <span>Memory Saved with Bloom Filter</span>
                   <strong>
-                    {benchmark.comparison.memorySavedPercentage.toFixed(2)}%
+                    {activeScale.comparison.memorySavedPercentage.toFixed(2)}%
                   </strong>
-                  <small>Compared with Hash Set</small>
+                  <small>
+                    Bit array vs. Hash Set heap growth at{" "}
+                    {activeScale.entries.toLocaleString()} entries
+                  </small>
                 </div>
 
                 <div className="benchmark-config">
                   <div>
-                    <strong>{benchmark.configuration.entries.toLocaleString()}</strong>
+                    <strong>{activeScale.entries.toLocaleString()}</strong>
                     <span>Stored Entries</span>
                   </div>
 
@@ -286,21 +311,21 @@ function App() {
                   <div className="algorithm-card">
                     <h4>Bloom Filter</h4>
                     <strong>
-                      {formatBytes(benchmark.bloomFilter.totalTrackedBytes)}
+                      {formatBytes(activeScale.bloomFilter.bitArrayBytes)}
                     </strong>
-                    <span>Total tracked memory</span>
+                    <span>Bit array size</span>
                     <p>
-                      Bit array: {formatBytes(benchmark.bloomFilter.bitArrayBytes)}
+                      {activeScale.bloomFilter.bits.toLocaleString()} bits
                     </p>
                   </div>
 
                   <div className="algorithm-card">
                     <h4>Hash Set</h4>
                     <strong>
-                      {formatBytes(benchmark.hashSet.totalTrackedBytes)}
+                      {formatBytes(activeScale.hashSet.heapBytes)}
                     </strong>
-                    <span>Total tracked memory</span>
-                    <p>Stores complete usernames</p>
+                    <span>V8 heap growth</span>
+                    <p>Includes stored username strings</p>
                   </div>
                 </div>
 
@@ -311,7 +336,7 @@ function App() {
                     <h4>Bloom Filter</h4>
                     <strong>
                       {formatMicroseconds(
-                        benchmark.bloomFilter.lookup.averageNanoseconds
+                        activeScale.bloomFilter.lookup.averageNanoseconds
                       )}
                     </strong>
                     <span>Average lookup time</span>
@@ -321,38 +346,44 @@ function App() {
                     <h4>Hash Set</h4>
                     <strong>
                       {formatMicroseconds(
-                        benchmark.hashSet.lookup.averageNanoseconds
+                        activeScale.hashSet.lookup.averageNanoseconds
                       )}
                     </strong>
                     <span>Average lookup time</span>
                   </div>
                 </div>
 
-                <h3>False Positive Analysis</h3>
+                <h3>False Positive &amp; Negative Analysis</h3>
 
                 <div className="algorithm-grid">
                   <div className="algorithm-card">
                     <h4>Bloom Filter</h4>
                     <strong>
-                      {benchmark.bloomFilter.falsePositives} /{" "}
+                      {activeScale.bloomFilter.falsePositives} /{" "}
                       {benchmark.configuration.absentLookups}
                     </strong>
                     <span>
-                      {(benchmark.bloomFilter.falsePositiveRate * 100).toFixed(2)}%
+                      {(activeScale.bloomFilter.falsePositiveRate * 100).toFixed(2)}%
                       {" "}observed rate
                     </span>
+                    <p>
+                      False negatives: {activeScale.bloomFilter.falseNegatives}
+                    </p>
                   </div>
 
                   <div className="algorithm-card">
                     <h4>Hash Set</h4>
                     <strong>
-                      {benchmark.hashSet.falsePositives} /{" "}
+                      {activeScale.hashSet.falsePositives} /{" "}
                       {benchmark.configuration.absentLookups}
                     </strong>
                     <span>
-                      {(benchmark.hashSet.falsePositiveRate * 100).toFixed(2)}%
+                      {(activeScale.hashSet.falsePositiveRate * 100).toFixed(2)}%
                       {" "}observed rate
                     </span>
+                    <p>
+                      False negatives: {activeScale.hashSet.falseNegatives}
+                    </p>
                   </div>
                 </div>
 
@@ -360,12 +391,12 @@ function App() {
 
                 <Metric
                   label="Bit Array Size"
-                  value={`${benchmark.bloomFilter.bits.toLocaleString()} bits`}
+                  value={`${activeScale.bloomFilter.bits.toLocaleString()} bits`}
                 />
 
                 <Metric
                   label="Hash Functions"
-                  value={benchmark.bloomFilter.hashFunctions}
+                  value={activeScale.bloomFilter.hashFunctions}
                 />
 
                 <Metric
@@ -373,6 +404,11 @@ function App() {
                   value={`${(
                     benchmark.configuration.targetFalsePositiveRate * 100
                   ).toFixed(2)}%`}
+                />
+
+                <Metric
+                  label="Warmup Lookups"
+                  value={benchmark.configuration.warmupLookups.toLocaleString()}
                 />
 
                 <p className="benchmark-date">

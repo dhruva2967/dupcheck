@@ -37,6 +37,24 @@ async function initCheckers(users) {
 }
 
 /**
+ * Parse comma-separated allowed CORS origins from FRONTEND_URL.
+ */
+function parseAllowedOrigins(frontendUrl = process.env.FRONTEND_URL) {
+  if (typeof frontendUrl !== 'string') {
+    return [];
+  }
+
+  return frontendUrl
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
+function isLocalhostOrigin(origin) {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+}
+
+/**
  * Create an Express app wired to the MongoDB users collection and in-memory checkers.
  */
 function createApp({
@@ -44,15 +62,46 @@ function createApp({
   bloom,
   hashset,
   benchmarkPath = DEFAULT_BENCHMARK_PATH,
-  logMetrics = true
+  logMetrics = true,
+  frontendUrl = process.env.FRONTEND_URL,
+  nodeEnv = process.env.NODE_ENV
 }) {
   if (!users || !bloom || !hashset) {
     throw new Error('createApp requires users, bloom, and hashset');
   }
 
   const app = express();
-  app.use(cors());
+  const allowedOrigins = parseAllowedOrigins(frontendUrl);
+  const isProduction = nodeEnv === 'production';
+
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin) {
+          return callback(null, true);
+        }
+
+        const normalizedOrigin = origin.replace(/\/+$/, '');
+        if (allowedOrigins.includes(normalizedOrigin)) {
+          return callback(null, true);
+        }
+
+        if (!isProduction && isLocalhostOrigin(normalizedOrigin)) {
+          return callback(null, true);
+        }
+
+        return callback(null, false);
+      }
+    })
+  );
   app.use(express.json());
+
+  app.get('/', (req, res) => {
+    return res.json({
+      status: 'ok',
+      message: 'DupCheck backend is running'
+    });
+  });
 
   app.get('/health', async (req, res) => {
     try {

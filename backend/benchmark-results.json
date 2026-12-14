@@ -1,43 +1,116 @@
 {
-  "generatedAt": "2026-12-12T12:45:25.952Z",
-  "nodeVersion": "v26.15.0",
+  "generatedAt": "2026-12-14T01:24:38.478Z",
+  "nodeVersion": "v24.18.0",
+  "methodology": "Usernames generated inside the measured insertion loop; Bloom Filter bit array bytes compared against Hash Set V8 heap growth.",
   "configuration": {
-    "entries": 10000,
+    "scales": [
+      10000,
+      100000,
+      1000000
+    ],
     "absentLookups": 1000,
+    "warmupLookups": 10000,
     "timedLookups": 100000,
     "targetFalsePositiveRate": 0.01
   },
-  "bloomFilter": {
-    "bits": 95851,
-    "hashFunctions": 7,
-    "bitArrayBytes": 11982,
-    "heapBytes": 76976,
-    "externalBytes": 34610,
-    "arrayBufferBytes": 11982,
-    "totalTrackedBytes": 111586,
-    "falsePositives": 13,
-    "falsePositiveRate": 0.013,
-    "lookup": {
-      "lookups": 100000,
-      "averageNanoseconds": 5271.936,
-      "absentNameHits": 1300
+  "scales": [
+    {
+      "entries": 10000,
+      "bloomFilter": {
+        "bits": 95851,
+        "hashFunctions": 7,
+        "bitArrayBytes": 11982,
+        "falsePositives": 9,
+        "falsePositiveRate": 0.009,
+        "falseNegatives": 0,
+        "lookup": {
+          "lookups": 100000,
+          "averageNanoseconds": 2371.377,
+          "absentNameHits": 900
+        }
+      },
+      "hashSet": {
+        "heapBytes": 652144,
+        "falsePositives": 0,
+        "falsePositiveRate": 0,
+        "falseNegatives": 0,
+        "lookup": {
+          "lookups": 100000,
+          "averageNanoseconds": 20.993,
+          "absentNameHits": 0
+        }
+      },
+      "comparison": {
+        "memorySavedBytes": 640162,
+        "memorySavedPercentage": 98.16267572806005
+      }
+    },
+    {
+      "entries": 100000,
+      "bloomFilter": {
+        "bits": 958506,
+        "hashFunctions": 7,
+        "bitArrayBytes": 119814,
+        "falsePositives": 10,
+        "falsePositiveRate": 0.01,
+        "falseNegatives": 0,
+        "lookup": {
+          "lookups": 100000,
+          "averageNanoseconds": 2368.092,
+          "absentNameHits": 1000
+        }
+      },
+      "hashSet": {
+        "heapBytes": 5826496,
+        "falsePositives": 0,
+        "falsePositiveRate": 0,
+        "falseNegatives": 0,
+        "lookup": {
+          "lookups": 100000,
+          "averageNanoseconds": 29.441,
+          "absentNameHits": 0
+        }
+      },
+      "comparison": {
+        "memorySavedBytes": 5706682,
+        "memorySavedPercentage": 97.94363541998484
+      }
+    },
+    {
+      "entries": 1000000,
+      "bloomFilter": {
+        "bits": 9585059,
+        "hashFunctions": 7,
+        "bitArrayBytes": 1198133,
+        "falsePositives": 11,
+        "falsePositiveRate": 0.011,
+        "falseNegatives": 0,
+        "lookup": {
+          "lookups": 100000,
+          "averageNanoseconds": 9621.056,
+          "absentNameHits": 1100
+        }
+      },
+      "hashSet": {
+        "heapBytes": 52977608,
+        "falsePositives": 0,
+        "falsePositiveRate": 0,
+        "falseNegatives": 0,
+        "lookup": {
+          "lookups": 100000,
+          "averageNanoseconds": 277.763,
+          "absentNameHits": 0
+        }
+      },
+      "comparison": {
+        "memorySavedBytes": 51779475,
+        "memorySavedPercentage": 97.73841620029353
+      }
     }
-  },
-  "hashSet": {
-    "heapBytes": 335008,
-    "externalBytes": 0,
-    "arrayBufferBytes": 0,
-    "totalTrackedBytes": 335008,
-    "falsePositives": 0,
-    "falsePositiveRate": 0,
-    "lookup": {
-      "lookups": 100000,
-      "averageNanoseconds": 45.475,
-      "absentNameHits": 0
-    }
-  },
+  ],
   "comparison": {
-    "memorySavedBytes": 223422,
-    "memorySavedPercentage": 66.6915416945267
+    "entries": 1000000,
+    "memorySavedBytes": 51779475,
+    "memorySavedPercentage": 97.73841620029353
   }
 }

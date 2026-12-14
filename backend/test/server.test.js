@@ -263,6 +263,13 @@ test('GET /health and GET /benchmark return expected status and JSON responses',
   });
 
   await withServer(app, async (baseUrl) => {
+    const rootRes = await fetch(`${baseUrl}/`);
+    assert.equal(rootRes.status, 200);
+    assert.deepEqual(await rootRes.json(), {
+      status: 'ok',
+      message: 'DupCheck backend is running'
+    });
+
     const healthRes = await fetch(`${baseUrl}/health`);
     assert.equal(healthRes.status, 200);
     assert.deepEqual(await healthRes.json(), {
@@ -292,4 +299,62 @@ test('GET /health and GET /benchmark return expected status and JSON responses',
   });
 
   assert.equal(fs.existsSync(missingBenchmarkPath), false);
+});
+
+test('CORS allows FRONTEND_URL and localhost in development, and restricts to FRONTEND_URL in production', async () => {
+  const users = createFakeUsersCollection();
+  const { bloom, hashset } = await initCheckers(users);
+
+  const prodApp = createApp({
+    users,
+    bloom,
+    hashset,
+    logMetrics: false,
+    frontendUrl: 'https://dupcheck-ui.onrender.com/',
+    nodeEnv: 'production'
+  });
+
+  await withServer(prodApp, async (baseUrl) => {
+    const allowedRes = await fetch(`${baseUrl}/`, {
+      headers: { Origin: 'https://dupcheck-ui.onrender.com' }
+    });
+    assert.equal(
+      allowedRes.headers.get('access-control-allow-origin'),
+      'https://dupcheck-ui.onrender.com'
+    );
+
+    const localhostRes = await fetch(`${baseUrl}/`, {
+      headers: { Origin: 'http://localhost:5173' }
+    });
+    assert.equal(localhostRes.headers.get('access-control-allow-origin'), null);
+
+    const blockedRes = await fetch(`${baseUrl}/`, {
+      headers: { Origin: 'https://evil.example.com' }
+    });
+    assert.equal(blockedRes.headers.get('access-control-allow-origin'), null);
+  });
+
+  const devApp = createApp({
+    users,
+    bloom,
+    hashset,
+    logMetrics: false,
+    frontendUrl: '',
+    nodeEnv: 'development'
+  });
+
+  await withServer(devApp, async (baseUrl) => {
+    const localhostRes = await fetch(`${baseUrl}/`, {
+      headers: { Origin: 'http://localhost:5173' }
+    });
+    assert.equal(
+      localhostRes.headers.get('access-control-allow-origin'),
+      'http://localhost:5173'
+    );
+
+    const blockedRes = await fetch(`${baseUrl}/`, {
+      headers: { Origin: 'https://evil.example.com' }
+    });
+    assert.equal(blockedRes.headers.get('access-control-allow-origin'), null);
+  });
 });
