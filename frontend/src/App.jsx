@@ -249,7 +249,7 @@ function App() {
 
             {activeScale && !benchmarkLoading && (
               <>
-                <div className="section-navigation" aria-label="Benchmark scale">
+                <div className="benchmark-scales" aria-label="Benchmark scale">
                   {benchmarkScales.map((scale) => (
                     <button
                       key={scale.entries}
