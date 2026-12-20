@@ -31,7 +31,7 @@ body {
 }
 
 .app {
-<<<<<<< HEAD
+
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
@@ -46,14 +46,14 @@ body {
   );
   background-size: 400% 400%;
   animation: smoothColorTransition 10s ease-in-out infinite;
-=======
+
   position: relative;
   width: 100%;
   min-height: 100vh;
   padding: 46px 20px 64px;
   background: #ffffff;
   overflow-x: hidden;
->>>>>>> ef899cb (Update frontend UI)
+
 }
 
 .wave-background {
@@ -828,15 +828,15 @@ body {
 
 .benchmark-config {
   display: grid;
-<<<<<<< HEAD
+
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 18px 0;
-=======
+
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   margin: 18px 0 26px;
->>>>>>> ef899cb (Update frontend UI)
+
 }
 
 .benchmark-config div {
@@ -934,7 +934,11 @@ body {
 }
 
 @media (max-width: 600px) {
-<<<<<<< HEAD
+
+  .app {
+    padding: 32px 16px 48px;
+  }
+
   .app-header h1 {
     font-size: 28px;
   }
@@ -945,44 +949,6 @@ body {
     border-radius: 16px;
   }
 
-  .section-navigation,
-  .benchmark-scales {
-    gap: 8px;
-  }
-
-  .nav-button {
-    font-size: 13px;
-    padding: 11px 8px;
-=======
-  .highlight-card {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 24px 20px;
-  }
-
-  .highlight-card strong {
-    font-size: 34px;
-  }
-
-  .chart-card-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .app {
-    padding: 32px 16px 48px;
-  }
-
-  .app-header h1 {
-    font-size: 32px;
-  }
-
-  .checker,
-  .comparison {
-    padding: 30px 22px;
-    border-radius: 22px;
-  }
-
   .checker h2,
   .comparison h2 {
     font-size: 22px;
@@ -991,18 +957,33 @@ body {
   .section-navigation {
     width: 100%;
     max-width: 380px;
-  }
-
-  .nav-button {
-    font-size: 12.5px;
-    padding: 10px 12px;
+    gap: 8px;
   }
 
   .benchmark-scale-navigation {
+    width: 100%;
     grid-template-columns: 1fr;
-    border-radius: 18px;
-    gap: 6px;
->>>>>>> ef899cb (Update frontend UI)
+    gap: 8px;
+  }
+
+  .nav-button {
+    font-size: 13px;
+    padding: 11px 8px;
+  }
+
+  .highlight-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px 20px;
+  }
+
+  .highlight-card strong {
+    font-size: 28px;
+  }
+
+  .chart-card-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .benchmark-scales,
@@ -1012,9 +993,5 @@ body {
 
   .algorithm-grid {
     grid-template-columns: 1fr;
-  }
-
-  .highlight-card strong {
-    font-size: 28px;
   }
 }
